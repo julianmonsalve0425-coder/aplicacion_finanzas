@@ -64,7 +64,7 @@ def verificar_contrasena(contrasena_plana: str, contrasena_hasheada: str) -> boo
     except Exception:
         pass
 
-    return contrasena_plana == contrasena_hasheada
+    return False
 
 
 # ─────────────────────────────────────────

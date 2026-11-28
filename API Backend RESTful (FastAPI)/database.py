@@ -3,16 +3,13 @@
 # Soporte dinámico para SQLite local y motores de producción (PostgreSQL, MySQL)
 # ============================================================
 
-import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-# Configuración de URL dinámica: variable de entorno DATABASE_URL o SQLite local por defecto
-SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./finanzas.db")
+from config import settings
 
-# Normalización para servicios cloud (ej. Render/Heroku usa postgres:// que SQLAlchemy requiere como postgresql://)
-if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
-    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
+# URL dinámica resuelta centralizadamente desde config.py
+SQLALCHEMY_DATABASE_URL = settings.SQLALCHEMY_DATABASE_URL
 
 # Configurar motor SQLAlchemy según el tipo de base de datos
 if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):

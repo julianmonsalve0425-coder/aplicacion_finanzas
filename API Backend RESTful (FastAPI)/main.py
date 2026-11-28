@@ -9,7 +9,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -44,12 +43,12 @@ from routers import (
     analitica as analitica_router,
 )
 
-# Creación automática de tablas en SQLite / Base de Datos al cargar el módulo
-Base.metadata.create_all(bind=engine)
-
 
 def _inicializar_datos_demo(db):
-    """Puebla la base de datos con un usuario demo y datos de prueba si está vacía."""
+    """Puebla la base de datos con un usuario demo y datos de prueba si está vacía (solo en modo DEBUG)."""
+    if not settings.DEBUG:
+        return
+
     from datetime import date
     from decimal import Decimal
 
@@ -145,17 +144,6 @@ def _inicializar_datos_demo(db):
     db.commit()
 
 
-# Inicialización asegurada en arranque de módulo
-try:
-    _init_db = SessionLocal()
-    try:
-        _inicializar_datos_demo(_init_db)
-    finally:
-        _init_db.close()
-except Exception:
-    pass
-
-
 # ─────────────────────────────────────────
 # Ciclo de Vida de la Aplicación (Lifespan)
 # ─────────────────────────────────────────
@@ -164,14 +152,15 @@ async def lifespan(app: FastAPI):
     """Inicialización y limpieza al arrancar el servidor."""
     settings.ML_MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Auto-creación de tablas al iniciar la aplicación y población inicial
+    # Auto-creación de tablas al iniciar la aplicación y población demo solo en DEBUG
     try:
         Base.metadata.create_all(bind=engine)
-        db = SessionLocal()
-        try:
-            _inicializar_datos_demo(db)
-        finally:
-            db.close()
+        if settings.DEBUG:
+            db = SessionLocal()
+            try:
+                _inicializar_datos_demo(db)
+            finally:
+                db.close()
     except Exception as e:
         print(f"⚠️ Aviso al inicializar base de datos en el arranque: {e}")
 
@@ -198,7 +187,7 @@ app = FastAPI(
 # ─────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.CORS_ORIGINS_LIST,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -225,18 +214,26 @@ app.include_router(resumen.router)
 app.include_router(analitica_router.router)
 
 # ─────────────────────────────────────────
-# Archivos Estáticos del Frontend
+# Archivos Estáticos del Frontend (Explícitos)
 # ─────────────────────────────────────────
-if PROJECT_ROOT.exists():
-    app.mount("/static", StaticFiles(directory=str(PROJECT_ROOT)), name="static")
+def _servir_archivo_frontend(nombre_archivo: str, media_type: str):
+    """Sirve explícitamente un único archivo permitido del frontend sin exponer la raíz."""
+    ruta = PROJECT_ROOT / nombre_archivo
+    if ruta.is_file():
+        return FileResponse(str(ruta), media_type=media_type)
+    return JSONResponse(
+        status_code=404,
+        content={"detail": f"Archivo '{nombre_archivo}' no encontrado."},
+    )
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
 async def servir_frontend():
     """Sirve el dashboard interactivo (index.html)."""
     index_path = PROJECT_ROOT / "index.html"
-    if index_path.exists():
-        return FileResponse(str(index_path))
+    if index_path.is_file():
+        return FileResponse(str(index_path), media_type="text/html")
     return JSONResponse(
         content={
             "mensaje": "API de Finanzas Personales activa.",
@@ -244,6 +241,18 @@ async def servir_frontend():
             "version": "2.0.0",
         }
     )
+
+
+@app.get("/style.css", include_in_schema=False)
+async def servir_css():
+    """Sirve explícitamente la hoja de estilos del frontend."""
+    return _servir_archivo_frontend("style.css", "text/css")
+
+
+@app.get("/app.js", include_in_schema=False)
+async def servir_js():
+    """Sirve explícitamente el script principal del frontend."""
+    return _servir_archivo_frontend("app.js", "application/javascript")
 
 
 # ─────────────────────────────────────────
