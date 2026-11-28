@@ -7,7 +7,7 @@
 // CONFIGURACIÓN DINÁMICA DE LA URL DE LA API
 // ─────────────────────────────────────────
 // Si vas a desplegar el backend en Render / Railway, define su URL pública aquí:
-const PRODUCTION_API_URL = 'https://aplicacion-finanzas.onrender.com';
+const PRODUCTION_API_URL = 'https://aplicacion-finanzas-1.onrender.com';
 const LOCAL_API_URL = 'http://127.0.0.1:8000';
 
 function resolverApiUrl() {
