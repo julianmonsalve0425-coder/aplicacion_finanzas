@@ -130,7 +130,8 @@
                 <p id="abono-meta-nombre" class="modal-desc"></p>
                 <div class="form-group">
                     <label for="abono-monto">Monto a Aportar (COP $)</label>
-                    <input type="number" id="abono-monto" min="1000" step="1000" placeholder="200000" required>
+                    <input type="text" id="abono-monto" class="input-monto" inputmode="numeric" autocomplete="off"
+                        placeholder="200.000" required>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-ghost" onclick="cerrarModalAbono()">Cancelar</button>
@@ -159,7 +160,8 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="rapido-monto">Monto (COP $)</label>
-                        <input type="number" id="rapido-monto" step="0.01" min="0.01" placeholder="50000" required>
+                        <input type="text" id="rapido-monto" class="input-monto" inputmode="numeric" autocomplete="off"
+                            placeholder="50.000" required>
                     </div>
                     <div class="form-group">
                         <label for="rapido-tipo">Tipo</label>
@@ -405,10 +407,10 @@
                     </select>
                     <input type="date" id="filtro-desde" class="filter-input" title="Fecha inicio">
                     <input type="date" id="filtro-hasta" class="filter-input" title="Fecha fin">
-                    <input type="number" id="filtro-monto-min" class="filter-input" placeholder="Monto mín"
-                        style="width:110px;">
-                    <input type="number" id="filtro-monto-max" class="filter-input" placeholder="Monto máx"
-                        style="width:110px;">
+                    <input type="text" id="filtro-monto-min" class="filter-input input-monto" inputmode="numeric"
+                        autocomplete="off" placeholder="Monto mín" style="width:110px;">
+                    <input type="text" id="filtro-monto-max" class="filter-input input-monto" inputmode="numeric"
+                        autocomplete="off" placeholder="Monto máx" style="width:110px;">
                     <button id="btn-filtrar" class="btn btn-primary btn-sm">
                         <i data-lucide="search"></i>
                         <span>Filtrar</span>
@@ -488,8 +490,8 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="presupuesto-monto">Monto Límite (COP $)</label>
-                                    <input type="number" id="presupuesto-monto" min="1000" step="1000"
-                                        placeholder="500000" required>
+                                    <input type="text" id="presupuesto-monto" class="input-monto" inputmode="numeric"
+                                        autocomplete="off" placeholder="500.000" required>
                                 </div>
                             </div>
                             <div class="form-actions">
@@ -529,8 +531,8 @@
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="meta-objetivo">Monto Objetivo (COP $)</label>
-                                    <input type="number" id="meta-objetivo" min="1000" step="1000"
-                                        placeholder="5000000" required>
+                                    <input type="text" id="meta-objetivo" class="input-monto" inputmode="numeric"
+                                        autocomplete="off" placeholder="5.000.000" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="meta-fecha">Fecha Límite</label>
@@ -616,7 +618,8 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="monto">Monto (COP $)</label>
-                            <input type="number" id="monto" placeholder="150000" step="0.01" min="0.01" required>
+                            <input type="text" id="monto" class="input-monto" inputmode="numeric" autocomplete="off"
+                                placeholder="150.000" required>
                         </div>
 
                         <div class="form-group">
@@ -682,7 +685,7 @@
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
 </body>
 
 </html>

@@ -89,7 +89,9 @@ svg.icon-svg {
 .item-card-footer,
 .pagination-info,
 .page-number,
-input[type="number"] {
+input[type="number"],
+input[inputmode="numeric"],
+.input-monto {
     font-variant-numeric: tabular-nums;
 }
 

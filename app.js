@@ -322,6 +322,76 @@ function formatearPesos(valor) {
     }).format(num);
 }
 
+/**
+ * Formatea un valor numérico en miles estilo Colombia (es-CO, ej: 864000 -> 864.000)
+ * eliminando cualquier carácter no numérico.
+ */
+function formatearMontoMilesCO(valor) {
+    const soloDigitos = String(valor ?? '').replace(/\D/g, '');
+    if (!soloDigitos) return '';
+    const numero = Number(soloDigitos);
+    if (!Number.isFinite(numero)) return '';
+    return new Intl.NumberFormat('es-CO', {
+        maximumFractionDigits: 0,
+    }).format(numero);
+}
+
+/**
+ * Convierte un texto formateado con puntos de miles (ej: "864.000") a Number puro (864000).
+ */
+function parsearMontoCOP(valor) {
+    const limpio = String(valor ?? '').replace(/\./g, '').replace(/\D/g, '');
+    if (!limpio) return NaN;
+    return Number(limpio);
+}
+
+/**
+ * Handler reutilizable para el evento `input` en campos monetarios COP.
+ * Mantiene la posición relativa del cursor tras insertar puntos de miles.
+ */
+function manejarInputMontoCOP(event) {
+    const input = event.target;
+    if (!input) return;
+
+    const valorOriginal = input.value;
+    const cursorPos = input.selectionStart ?? valorOriginal.length;
+    const digitosAntesCursor = valorOriginal.slice(0, cursorPos).replace(/\D/g, '').length;
+
+    const valorFormateado = formatearMontoMilesCO(valorOriginal);
+    input.value = valorFormateado;
+
+    if (typeof input.setSelectionRange === 'function' && document.activeElement === input) {
+        if (!valorFormateado) {
+            input.setSelectionRange(0, 0);
+            return;
+        }
+        let conteoDigitos = 0;
+        let nuevaPos = valorFormateado.length;
+        for (let i = 0; i < valorFormateado.length; i++) {
+            if (/\d/.test(valorFormateado[i])) {
+                conteoDigitos++;
+            }
+            if (conteoDigitos >= digitosAntesCursor) {
+                nuevaPos = digitosAntesCursor === 0 ? 0 : i + 1;
+                break;
+            }
+        }
+        input.setSelectionRange(nuevaPos, nuevaPos);
+    }
+}
+
+/** Vincula el formateo COP en tiempo real a todos los inputs monetarios */
+function inicializarInputsMonto() {
+    document.querySelectorAll('.input-monto').forEach((input) => {
+        if (input.dataset.montoBound === 'true') return;
+        input.addEventListener('input', manejarInputMontoCOP);
+        if (input.value) {
+            input.value = formatearMontoMilesCO(input.value);
+        }
+        input.dataset.montoBound = 'true';
+    });
+}
+
 // ─────────────────────────────────────────
 // NAVEGACIÓN SPA
 // ─────────────────────────────────────────
@@ -594,8 +664,10 @@ async function cargarTablaMovimientos() {
     const cat = document.getElementById('filtro-categoria').value;
     const desde = document.getElementById('filtro-desde').value;
     const hasta = document.getElementById('filtro-hasta').value;
-    const montoMin = document.getElementById('filtro-monto-min').value;
-    const montoMax = document.getElementById('filtro-monto-max').value;
+    const montoMinRaw = document.getElementById('filtro-monto-min').value.replace(/\./g, '').trim();
+    const montoMaxRaw = document.getElementById('filtro-monto-max').value.replace(/\./g, '').trim();
+    const montoMin = montoMinRaw ? Number(montoMinRaw) : '';
+    const montoMax = montoMaxRaw ? Number(montoMaxRaw) : '';
 
     const offset = (paginaActual - 1) * limitePorPagina;
 
@@ -865,9 +937,9 @@ function cerrarModalAbono() {
 document.getElementById('form-abono')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const idMeta = document.getElementById('abono-meta-id').value;
-    const monto = parseFloat(document.getElementById('abono-monto').value);
+    const monto = parsearMontoCOP(document.getElementById('abono-monto').value);
 
-    if (!monto || monto <= 0) {
+    if (!Number.isFinite(monto) || monto <= 0) {
         mostrarToast('Ingresa un monto válido para abonar', 'warning');
         return;
     }
@@ -889,8 +961,13 @@ document.getElementById('form-abono')?.addEventListener('submit', async (e) => {
 document.getElementById('form-presupuesto')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id_categoria = parseInt(document.getElementById('presupuesto-categoria').value);
-    const monto_limite = parseFloat(document.getElementById('presupuesto-monto').value);
+    const monto_limite = parsearMontoCOP(document.getElementById('presupuesto-monto').value);
     const hoy = new Date();
+
+    if (!Number.isFinite(monto_limite) || monto_limite <= 0) {
+        mostrarToast('Ingresa un monto límite válido mayor a cero', 'warning');
+        return;
+    }
 
     try {
         await apiFetch('/presupuestos', {
@@ -915,8 +992,13 @@ document.getElementById('form-presupuesto')?.addEventListener('submit', async (e
 document.getElementById('form-meta')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const nombre = document.getElementById('meta-nombre').value;
-    const monto_objetivo = parseFloat(document.getElementById('meta-objetivo').value);
+    const monto_objetivo = parsearMontoCOP(document.getElementById('meta-objetivo').value);
     const fecha_limite = document.getElementById('meta-fecha').value || null;
+
+    if (!Number.isFinite(monto_objetivo) || monto_objetivo <= 0) {
+        mostrarToast('Ingresa un monto objetivo válido mayor a cero', 'warning');
+        return;
+    }
 
     try {
         await apiFetch('/metas', {
@@ -1234,13 +1316,21 @@ document.getElementById('form-movimiento')?.addEventListener('submit', async (e)
     const payload = {
         id_categoria: parseInt(document.getElementById('categoria').value),
         tipo: document.getElementById('tipo').value,
-        monto: parseFloat(document.getElementById('monto').value),
+        monto: parsearMontoCOP(document.getElementById('monto').value),
         fecha: document.getElementById('fecha').value,
         descripcion: document.getElementById('descripcion').value || null,
     };
 
     if (!payload.id_categoria) {
         mostrarToast('Debes seleccionar una categoría válida', 'warning');
+        btnGuardar.disabled = false;
+        btnText.style.display = 'inline-flex';
+        btnLoader.style.display = 'none';
+        return;
+    }
+
+    if (!Number.isFinite(payload.monto) || payload.monto <= 0) {
+        mostrarToast('Ingresa un monto válido mayor a cero', 'warning');
         btnGuardar.disabled = false;
         btnText.style.display = 'inline-flex';
         btnLoader.style.display = 'none';
@@ -1485,12 +1575,12 @@ document.getElementById('form-registro-rapido')?.addEventListener('submit', asyn
     const btnText = btn?.querySelector('.btn-text');
     const btnLoader = btn?.querySelector('.btn-loader');
 
-    const monto = parseFloat(document.getElementById('rapido-monto')?.value);
+    const monto = parsearMontoCOP(document.getElementById('rapido-monto')?.value);
     const tipo = document.getElementById('rapido-tipo')?.value || 'gasto';
     const idCategoria = parseInt(document.getElementById('rapido-categoria')?.value, 10);
     const nota = document.getElementById('rapido-nota')?.value?.trim() || null;
 
-    if (!monto || monto <= 0) {
+    if (!Number.isFinite(monto) || monto <= 0) {
         mostrarToast('Ingresa un monto mayor a cero', 'warning');
         return;
     }
@@ -1558,6 +1648,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.lucide.createIcons();
     }
 
+    inicializarInputsMonto();
     actualizarInfoUsuarioUI();
 
     if (!AUTH.isAuthenticated()) {
