@@ -5,21 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Finanzas — Plataforma integral de finanzas personales, presupuestos, metas de ahorro y análisis predictivo con Inteligencia Artificial.">
-    <meta name="theme-color" content="#0f172a">
-    <title>Finanzas — Gestión Financiera Inteligente</title>
+        content="Finanzas — Plataforma de gestión financiera personal, presupuestos, metas de ahorro y análisis predictivo.">
+    <meta name="theme-color" content="#09090b">
+    <title>Finanzas — Gestión Financiera</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Chart.js para visualización de datos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
     <!-- Estilos -->
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -32,11 +35,13 @@
         <div class="modal-card auth-card">
             <div class="auth-header">
                 <div class="brand-logo-large">
-                    <span class="brand-icon">💰</span>
-                    <span class="brand-name">Finanzas Personales</span>
+                    <span class="brand-mark" aria-hidden="true">
+                        <i data-lucide="landmark"></i>
+                    </span>
+                    <span class="brand-name">Finanzas</span>
                 </div>
-                <h2 id="auth-modal-title">Bienvenido</h2>
-                <p class="auth-subtitle">Gestiona tus ingresos, metas y proyecciones financieras</p>
+                <h2 id="auth-modal-title">Iniciar Sesión</h2>
+                <p class="auth-subtitle">Control financiero, presupuestos y proyecciones</p>
             </div>
 
             <!-- Selector de Pestañas Auth -->
@@ -51,7 +56,7 @@
             <form id="form-login" class="auth-form" novalidate>
                 <div class="form-group">
                     <label for="login-correo">Correo Electrónico</label>
-                    <input type="email" id="login-correo" placeholder="ejemplo@correo.com" required
+                    <input type="email" id="login-correo" placeholder="nombre@empresa.com" required
                         autocomplete="email">
                 </div>
                 <div class="form-group">
@@ -60,27 +65,26 @@
                         autocomplete="current-password">
                 </div>
                 <button type="submit" class="btn btn-primary btn-block" id="btn-submit-login">
-                    <span class="btn-text">🔐 Ingresar al Dashboard</span>
-                    <span class="btn-loader" style="display:none;">⏳ Verificando...</span>
+                    <span class="btn-text">
+                        <i data-lucide="arrow-right"></i>
+                        <span>Ingresar</span>
+                    </span>
+                    <span class="btn-loader" style="display:none;">
+                        <i data-lucide="loader-2" class="spin"></i>
+                        <span>Verificando...</span>
+                    </span>
                 </button>
-                <div class="auth-demo-hint">
-                    <p>¿Quieres probar la app de inmediato?</p>
-                    <button type="button" class="btn btn-ghost btn-sm" id="btn-demo-login"
-                        onclick="autocompletarDemo()">
-                        ⚡ Cargar Usuario Demo (Ana Torres)
-                    </button>
-                </div>
             </form>
 
             <!-- Formulario Crear Cuenta -->
             <form id="form-register" class="auth-form" style="display:none;" novalidate>
                 <div class="form-group">
                     <label for="reg-nombre">Nombre Completo</label>
-                    <input type="text" id="reg-nombre" placeholder="Tu Nombre y Apellido" required autocomplete="name">
+                    <input type="text" id="reg-nombre" placeholder="Tu nombre y apellido" required autocomplete="name">
                 </div>
                 <div class="form-group">
                     <label for="reg-correo">Correo Electrónico</label>
-                    <input type="email" id="reg-correo" placeholder="tu@correo.com" required autocomplete="email">
+                    <input type="email" id="reg-correo" placeholder="nombre@correo.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label for="reg-password">Contraseña (Mínimo 8 caracteres)</label>
@@ -88,8 +92,14 @@
                         autocomplete="new-password">
                 </div>
                 <button type="submit" class="btn btn-primary btn-block" id="btn-submit-register">
-                    <span class="btn-text">✨ Crear mi Cuenta</span>
-                    <span class="btn-loader" style="display:none;">⏳ Registrando...</span>
+                    <span class="btn-text">
+                        <i data-lucide="user-plus"></i>
+                        <span>Crear Cuenta</span>
+                    </span>
+                    <span class="btn-loader" style="display:none;">
+                        <i data-lucide="loader-2" class="spin"></i>
+                        <span>Registrando...</span>
+                    </span>
                 </button>
             </form>
 
@@ -104,18 +114,23 @@
         <div class="modal-card">
             <div class="modal-header">
                 <h3>Abonar a Meta de Ahorro</h3>
-                <button type="button" class="modal-close" onclick="cerrarModalAbono()">✕</button>
+                <button type="button" class="modal-close" onclick="cerrarModalAbono()" aria-label="Cerrar modal">
+                    <i data-lucide="x"></i>
+                </button>
             </div>
             <form id="form-abono">
                 <input type="hidden" id="abono-meta-id">
                 <p id="abono-meta-nombre" class="modal-desc"></p>
                 <div class="form-group">
                     <label for="abono-monto">Monto a Aportar (COP $)</label>
-                    <input type="number" id="abono-monto" min="1000" step="1000" placeholder="Ej: 200000" required>
+                    <input type="number" id="abono-monto" min="1000" step="1000" placeholder="200000" required>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-ghost" onclick="cerrarModalAbono()">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">💰 Confirmar Abono</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="check"></i>
+                        <span>Confirmar Abono</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -127,41 +142,54 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <div class="brand-info">
-                <span class="brand-icon">💰</span>
+                <span class="brand-icon" aria-hidden="true">
+                    <i data-lucide="landmark"></i>
+                </span>
                 <span class="brand-name">Finanzas</span>
             </div>
-            <button type="button" class="btn-sidebar-close" id="btn-sidebar-close" aria-label="Cerrar menú">✕</button>
+            <button type="button" class="btn-sidebar-close" id="btn-sidebar-close" aria-label="Cerrar menú">
+                <i data-lucide="x"></i>
+            </button>
         </div>
         <nav class="sidebar-nav">
             <a href="#dashboard" class="nav-link active" id="nav-dashboard">
-                <span class="nav-icon">📊</span> Dashboard
+                <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+                <span>Dashboard</span>
             </a>
             <a href="#movimientos" class="nav-link" id="nav-movimientos">
-                <span class="nav-icon">📋</span> Movimientos
+                <span class="nav-icon"><i data-lucide="arrow-left-right"></i></span>
+                <span>Movimientos</span>
             </a>
             <a href="#presupuestos-metas" class="nav-link" id="nav-presupuestos-metas">
-                <span class="nav-icon">🎯</span> Metas & Presupuestos
+                <span class="nav-icon"><i data-lucide="target"></i></span>
+                <span>Metas &amp; Presupuestos</span>
             </a>
             <a href="#analitica" class="nav-link" id="nav-analitica">
-                <span class="nav-icon">🧠</span> Analítica ML
+                <span class="nav-icon"><i data-lucide="line-chart"></i></span>
+                <span>Analítica ML</span>
             </a>
             <a href="#nuevo" class="nav-link" id="nav-nuevo">
-                <span class="nav-icon">➕</span> Registrar
+                <span class="nav-icon"><i data-lucide="plus"></i></span>
+                <span>Registrar</span>
             </a>
         </nav>
         <div class="sidebar-footer">
             <div class="user-badge" id="sidebar-user-badge">
-                <span class="user-avatar">👤</span>
+                <span class="user-avatar" aria-hidden="true">
+                    <i data-lucide="user"></i>
+                </span>
                 <div class="user-info-text">
-                    <p class="user-name" id="user-display-name">Ana Torres</p>
-                    <p class="user-id" id="user-display-email">ana@example.com</p>
+                    <p class="user-name" id="user-display-name">Usuario</p>
+                    <p class="user-id" id="user-display-email">correo@ejemplo.com</p>
                 </div>
-                <button type="button" class="btn-logout" id="btn-logout" title="Cerrar sesión" onclick="cerrarSesion()">
-                    🚪
+                <button type="button" class="btn-logout" id="btn-logout" title="Cerrar sesión" onclick="cerrarSesion()"
+                    aria-label="Cerrar sesión">
+                    <i data-lucide="log-out"></i>
                 </button>
             </div>
             <button type="button" class="btn btn-logout-full" id="btn-logout-full" onclick="cerrarSesion()">
-                🚪 Cerrar Sesión
+                <i data-lucide="log-out"></i>
+                <span>Cerrar Sesión</span>
             </button>
         </div>
     </aside>
@@ -179,18 +207,16 @@
             <div class="topbar-left">
                 <button type="button" class="btn-menu-toggle" id="btn-menu-toggle"
                     aria-label="Abrir menú de navegación">
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
+                    <i data-lucide="menu"></i>
                 </button>
                 <div class="topbar-titles">
-                    <h1 id="page-title">Dashboard Financiero</h1>
+                    <h1 id="page-title">Dashboard</h1>
                     <p class="topbar-subtitle" id="page-subtitle">Resumen financiero en tiempo real</p>
                 </div>
             </div>
             <div class="topbar-actions">
                 <button class="btn btn-ghost btn-refresh" id="btn-refresh" title="Actualizar datos">
-                    <span class="refresh-icon">🔄</span>
+                    <span class="refresh-icon"><i data-lucide="refresh-cw"></i></span>
                     <span class="refresh-text">Actualizar</span>
                 </button>
                 <div class="status-badge" id="api-status">
@@ -198,18 +224,20 @@
                     <span id="status-text">Conectando...</span>
                 </div>
                 <button type="button" class="btn btn-ghost btn-logout-topbar" id="btn-logout-topbar"
-                    title="Cerrar sesión" onclick="cerrarSesion()">
-                    🚪
+                    title="Cerrar sesión" onclick="cerrarSesion()" aria-label="Cerrar sesión">
+                    <i data-lucide="log-out"></i>
                 </button>
             </div>
         </header>
 
         <!-- Banner de error global -->
         <div id="error-banner" class="error-banner" style="display:none;" role="alert">
-            <span class="error-icon">⚠️</span>
+            <span class="error-icon"><i data-lucide="alert-triangle"></i></span>
             <span id="error-banner-msg">Error de conexión con el servidor</span>
-            <button onclick="document.getElementById('error-banner').style.display='none'"
-                class="error-close">✕</button>
+            <button onclick="document.getElementById('error-banner').style.display='none'" class="error-close"
+                aria-label="Cerrar alerta">
+                <i data-lucide="x"></i>
+            </button>
         </div>
 
         <!-- ══════════ SECCIÓN 1: DASHBOARD ══════════ -->
@@ -218,9 +246,11 @@
             <!-- KPI Cards -->
             <div class="kpi-grid">
                 <div class="kpi-card income-card" id="kpi-ingresos">
-                    <div class="kpi-icon">💵</div>
-                    <div class="kpi-body">
+                    <div class="kpi-header">
                         <p class="kpi-label">Total Ingresos</p>
+                        <div class="kpi-icon kpi-icon-income"><i data-lucide="arrow-down-left"></i></div>
+                    </div>
+                    <div class="kpi-body">
                         <p class="kpi-value" id="card-ingresos">
                             <span class="skeleton-text">Cargando...</span>
                         </p>
@@ -228,9 +258,11 @@
                 </div>
 
                 <div class="kpi-card expense-card" id="kpi-gastos">
-                    <div class="kpi-icon">💸</div>
-                    <div class="kpi-body">
+                    <div class="kpi-header">
                         <p class="kpi-label">Total Gastos</p>
+                        <div class="kpi-icon kpi-icon-expense"><i data-lucide="arrow-up-right"></i></div>
+                    </div>
+                    <div class="kpi-body">
                         <p class="kpi-value" id="card-gastos">
                             <span class="skeleton-text">Cargando...</span>
                         </p>
@@ -238,9 +270,11 @@
                 </div>
 
                 <div class="kpi-card balance-card" id="kpi-balance">
-                    <div class="kpi-icon">⚖️</div>
-                    <div class="kpi-body">
+                    <div class="kpi-header">
                         <p class="kpi-label">Balance Neto</p>
+                        <div class="kpi-icon"><i data-lucide="wallet"></i></div>
+                    </div>
+                    <div class="kpi-body">
                         <p class="kpi-value" id="card-balance">
                             <span class="skeleton-text">Cargando...</span>
                         </p>
@@ -249,9 +283,11 @@
                 </div>
 
                 <div class="kpi-card prediction-card" id="kpi-prediccion">
-                    <div class="kpi-icon">🔮</div>
-                    <div class="kpi-body">
+                    <div class="kpi-header">
                         <p class="kpi-label">Gasto Próximo Mes (ML)</p>
+                        <div class="kpi-icon"><i data-lucide="activity"></i></div>
+                    </div>
+                    <div class="kpi-body">
                         <p class="kpi-value" id="card-prediccion">
                             <span class="skeleton-text">Cargando...</span>
                         </p>
@@ -263,10 +299,12 @@
             <!-- Alerta de anomalías -->
             <div id="alerta-anomalias" class="anomaly-alert" style="display:none;" role="alert">
                 <div class="anomaly-header">
-                    <span class="anomaly-icon">🚨</span>
+                    <span class="anomaly-icon"><i data-lucide="alert-circle"></i></span>
                     <h2 class="anomaly-title">Detección de Gastos Inusuales (Z-Score)</h2>
                     <button onclick="document.getElementById('alerta-anomalias').style.display='none'"
-                        class="anomaly-close">✕</button>
+                        class="anomaly-close" aria-label="Cerrar alerta">
+                        <i data-lucide="x"></i>
+                    </button>
                 </div>
                 <ul id="lista-anomalias" class="anomaly-list"></ul>
             </div>
@@ -299,8 +337,8 @@
                 <div class="filter-bar">
                     <select id="filtro-tipo" class="filter-select">
                         <option value="">Todos los tipos</option>
-                        <option value="ingreso">💵 Ingresos</option>
-                        <option value="gasto">💸 Gastos</option>
+                        <option value="ingreso">Ingresos</option>
+                        <option value="gasto">Gastos</option>
                     </select>
                     <select id="filtro-categoria" class="filter-select">
                         <option value="">Todas las categorías</option>
@@ -311,7 +349,10 @@
                         style="width:110px;">
                     <input type="number" id="filtro-monto-max" class="filter-input" placeholder="Monto máx"
                         style="width:110px;">
-                    <button id="btn-filtrar" class="btn btn-primary btn-sm">🔍 Filtrar</button>
+                    <button id="btn-filtrar" class="btn btn-primary btn-sm">
+                        <i data-lucide="search"></i>
+                        <span>Filtrar</span>
+                    </button>
                     <button id="btn-limpiar-filtros" class="btn btn-ghost btn-sm">Limpiar</button>
                 </div>
             </div>
@@ -330,7 +371,7 @@
                     </thead>
                     <tbody id="tbody-movimientos">
                         <tr>
-                            <td colspan="6" class="table-loading">⏳ Cargando movimientos...</td>
+                            <td colspan="6" class="table-loading">Cargando movimientos...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -340,9 +381,15 @@
             <div class="pagination-bar" id="pagination-movimientos">
                 <span class="pagination-info" id="pagination-info">Mostrando 0 de 0</span>
                 <div class="pagination-controls">
-                    <button type="button" class="btn btn-ghost btn-sm" id="btn-prev-page" disabled>◀ Anterior</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-prev-page" disabled>
+                        <i data-lucide="chevron-left"></i>
+                        <span>Anterior</span>
+                    </button>
                     <span class="page-number" id="current-page-display">1</span>
-                    <button type="button" class="btn btn-ghost btn-sm" id="btn-next-page">Siguiente ▶</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-next-page">
+                        <span>Siguiente</span>
+                        <i data-lucide="chevron-right"></i>
+                    </button>
                 </div>
             </div>
         </section>
@@ -354,9 +401,14 @@
                 <!-- Columna Presupuestos -->
                 <div class="feature-column">
                     <div class="column-header">
-                        <h2>🎯 Presupuestos Mensuales</h2>
-                        <button class="btn btn-ghost btn-sm" onclick="toggleFormPresupuesto()">➕ Nuevo
-                            Presupuesto</button>
+                        <h2 class="title-with-icon">
+                            <i data-lucide="pie-chart"></i>
+                            <span>Presupuestos Mensuales</span>
+                        </h2>
+                        <button class="btn btn-ghost btn-sm" onclick="toggleFormPresupuesto()">
+                            <i data-lucide="plus"></i>
+                            <span>Nuevo Presupuesto</span>
+                        </button>
                     </div>
 
                     <!-- Formulario crear presupuesto -->
@@ -372,7 +424,7 @@
                                 <div class="form-group">
                                     <label for="presupuesto-monto">Monto Límite (COP $)</label>
                                     <input type="number" id="presupuesto-monto" min="1000" step="1000"
-                                        placeholder="Ej: 500000" required>
+                                        placeholder="500000" required>
                                 </div>
                             </div>
                             <div class="form-actions">
@@ -384,15 +436,21 @@
                     </div>
 
                     <div id="lista-presupuestos" class="cards-list">
-                        <div class="empty-state">⏳ Cargando presupuestos...</div>
+                        <div class="empty-state">Cargando presupuestos...</div>
                     </div>
                 </div>
 
                 <!-- Columna Metas de Ahorro -->
                 <div class="feature-column">
                     <div class="column-header">
-                        <h2>🏆 Metas de Ahorro</h2>
-                        <button class="btn btn-ghost btn-sm" onclick="toggleFormMeta()">➕ Nueva Meta</button>
+                        <h2 class="title-with-icon">
+                            <i data-lucide="target"></i>
+                            <span>Metas de Ahorro</span>
+                        </h2>
+                        <button class="btn btn-ghost btn-sm" onclick="toggleFormMeta()">
+                            <i data-lucide="plus"></i>
+                            <span>Nueva Meta</span>
+                        </button>
                     </div>
 
                     <!-- Formulario crear meta -->
@@ -401,13 +459,13 @@
                         <form id="form-meta">
                             <div class="form-group">
                                 <label for="meta-nombre">Nombre de la Meta</label>
-                                <input type="text" id="meta-nombre" placeholder="Ej: Fondo de emergencia" required>
+                                <input type="text" id="meta-nombre" placeholder="Fondo de emergencia" required>
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="meta-objetivo">Monto Objetivo (COP $)</label>
                                     <input type="number" id="meta-objetivo" min="1000" step="1000"
-                                        placeholder="Ej: 5000000" required>
+                                        placeholder="5000000" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="meta-fecha">Fecha Límite</label>
@@ -423,7 +481,7 @@
                     </div>
 
                     <div id="lista-metas" class="cards-list">
-                        <div class="empty-state">⏳ Cargando metas...</div>
+                        <div class="empty-state">Cargando metas...</div>
                     </div>
                 </div>
             </div>
@@ -433,18 +491,19 @@
         <section id="section-analitica" class="page-section">
             <div class="analytics-header">
                 <div>
-                    <h2 class="section-heading">Módulo Analítico & Machine Learning</h2>
+                    <h2 class="section-heading">Módulo Analítico &amp; Machine Learning</h2>
                     <p class="section-subheading">Modelos estadísticos y predictivos aplicados a tus patrones de consumo
                     </p>
                 </div>
                 <button type="button" class="btn btn-ghost" id="btn-reentrenar-ml" onclick="forzarReentrenamientoML()">
-                    ⚙️ Reentrenar Modelo (Joblib)
+                    <i data-lucide="cpu"></i>
+                    <span>Reentrenar Modelo (Joblib)</span>
                 </button>
             </div>
 
             <div class="analytics-grid">
                 <div class="analytics-card">
-                    <div class="analytics-icon">📈</div>
+                    <div class="analytics-icon"><i data-lucide="trending-up"></i></div>
                     <h3>Proyección de Gasto Próximo Mes</h3>
                     <p class="analytics-desc">Ajuste de Regresión Lineal con Scikit-learn sobre el historial mensual</p>
                     <div id="ml-prediccion-detalle" class="analytics-result">
@@ -453,7 +512,7 @@
                 </div>
 
                 <div class="analytics-card">
-                    <div class="analytics-icon">🔍</div>
+                    <div class="analytics-icon"><i data-lucide="shield-alert"></i></div>
                     <h3>Detección de Anomalías Estadísticas</h3>
                     <p class="analytics-desc">Monitoreo de desviaciones Z-Score en gastos extraordinarios</p>
                     <div id="ml-anomalias-detalle" class="analytics-result">
@@ -476,8 +535,8 @@
                         <div class="form-group">
                             <label for="tipo">Tipo de Movimiento</label>
                             <select id="tipo" required onchange="filtrarCategoriasPorTipo()">
-                                <option value="gasto">💸 Gasto</option>
-                                <option value="ingreso">💵 Ingreso</option>
+                                <option value="gasto">Gasto</option>
+                                <option value="ingreso">Ingreso</option>
                             </select>
                         </div>
 
@@ -492,7 +551,7 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="monto">Monto (COP $)</label>
-                            <input type="number" id="monto" placeholder="Ej: 150000" step="0.01" min="0.01" required>
+                            <input type="number" id="monto" placeholder="150000" step="0.01" min="0.01" required>
                         </div>
 
                         <div class="form-group">
@@ -503,14 +562,20 @@
 
                     <div class="form-group full-width">
                         <label for="descripcion">Descripción (Opcional)</label>
-                        <input type="text" id="descripcion" placeholder="Ej: Mercado quincenal o Salario base">
+                        <input type="text" id="descripcion" placeholder="Mercado quincenal o salario base">
                     </div>
 
                     <div class="form-actions">
                         <button type="reset" class="btn btn-ghost">Limpiar Formulario</button>
                         <button type="submit" class="btn btn-primary" id="btn-guardar">
-                            <span class="btn-text">💾 Guardar Movimiento</span>
-                            <span class="btn-loader" style="display:none;">⏳ Guardando...</span>
+                            <span class="btn-text">
+                                <i data-lucide="check"></i>
+                                <span>Guardar Movimiento</span>
+                            </span>
+                            <span class="btn-loader" style="display:none;">
+                                <i data-lucide="loader-2" class="spin"></i>
+                                <span>Guardando...</span>
+                            </span>
                         </button>
                     </div>
 
@@ -526,23 +591,23 @@
     ══════════════════════════════════════════ -->
     <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación móvil">
         <a href="#dashboard" class="bnav-item active" data-target="dashboard" id="bnav-dashboard">
-            <span class="bnav-icon">📊</span>
+            <span class="bnav-icon"><i data-lucide="layout-dashboard"></i></span>
             <span class="bnav-label">Dashboard</span>
         </a>
         <a href="#movimientos" class="bnav-item" data-target="movimientos" id="bnav-movimientos">
-            <span class="bnav-icon">📋</span>
+            <span class="bnav-icon"><i data-lucide="arrow-left-right"></i></span>
             <span class="bnav-label">Movs</span>
         </a>
         <a href="#nuevo" class="bnav-item bnav-center" data-target="nuevo" id="bnav-nuevo">
-            <span class="bnav-circle">➕</span>
+            <span class="bnav-circle"><i data-lucide="plus"></i></span>
             <span class="bnav-label">Nuevo</span>
         </a>
         <a href="#presupuestos-metas" class="bnav-item" data-target="presupuestos-metas" id="bnav-presupuestos-metas">
-            <span class="bnav-icon">🎯</span>
+            <span class="bnav-icon"><i data-lucide="target"></i></span>
             <span class="bnav-label">Metas</span>
         </a>
         <a href="#analitica" class="bnav-item" data-target="analitica" id="bnav-analitica">
-            <span class="bnav-icon">🧠</span>
+            <span class="bnav-icon"><i data-lucide="line-chart"></i></span>
             <span class="bnav-label">Analítica</span>
         </a>
     </nav>
@@ -550,7 +615,7 @@
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=5"></script>
 </body>
 
 </html>

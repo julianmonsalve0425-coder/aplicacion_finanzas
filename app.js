@@ -221,6 +221,25 @@ async function apiFetch(endpoint, opciones = {}) {
 }
 
 // ─────────────────────────────────────────
+// ICONOS VECTORIALES INLINE (Lucide 1.5px)
+// ─────────────────────────────────────────
+
+const SVG_ICONS = {
+    check: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    xCircle: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+    alertTriangle: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+    info: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+    arrowDownLeft: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"></line><polyline points="17 17 7 17 7 7"></polyline></svg>',
+    arrowUpRight: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>',
+    trash: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
+    plus: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    target: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>',
+    refresh: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>',
+    loader: '<svg class="icon-svg spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>',
+    cpu: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2"></path><path d="M15 20v2"></path><path d="M2 15h2"></path><path d="M2 9h2"></path><path d="M20 15h2"></path><path d="M20 9h2"></path><path d="M9 2v2"></path><path d="M9 20v2"></path></svg>',
+};
+
+// ─────────────────────────────────────────
 // NOTIFICACIONES TOAST Y FEEDBACK
 // ─────────────────────────────────────────
 
@@ -230,8 +249,13 @@ function mostrarToast(mensaje, tipo = 'info') {
 
     const toast = document.createElement('div');
     toast.className = `toast ${tipo}`;
-    const iconos = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
-    toast.innerHTML = `<span>${iconos[tipo] || 'ℹ️'}</span><span>${mensaje}</span>`;
+    const iconos = {
+        success: SVG_ICONS.check,
+        error: SVG_ICONS.xCircle,
+        warning: SVG_ICONS.alertTriangle,
+        info: SVG_ICONS.info,
+    };
+    toast.innerHTML = `<span class="toast-icon">${iconos[tipo] || SVG_ICONS.info}</span><span>${mensaje}</span>`;
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -414,8 +438,8 @@ async function cargarResumen() {
         const elAhorro = document.getElementById('card-tasa-ahorro');
         if (elAhorro) {
             elAhorro.textContent = data.porcentaje_ahorro > 0
-                ? `🎯 Tasa de Ahorro: ${data.porcentaje_ahorro}%`
-                : '💡 Sin ahorro neto acumulado';
+                ? `Tasa de ahorro: ${data.porcentaje_ahorro}%`
+                : 'Sin ahorro neto acumulado';
         }
 
         setEstadoAPI(true, 'Conectado');
@@ -438,13 +462,13 @@ async function cargarPrediccion() {
         }
 
         const badges = {
-            alta: '🟢 Alta confianza',
-            media: '🟡 Confianza media',
-            baja: '🔴 Baja confianza',
+            alta: '<span class="dot-indicator dot-high"></span> Alta confianza',
+            media: '<span class="dot-indicator dot-medium"></span> Confianza media',
+            baja: '<span class="dot-indicator dot-low"></span> Baja confianza',
         };
         const elConf = document.getElementById('prediccion-confianza');
         if (elConf) {
-            elConf.textContent = badges[data.confianza] || data.confianza;
+            elConf.innerHTML = badges[data.confianza] || data.confianza;
         }
     } catch (err) {
         document.getElementById('card-prediccion').textContent = 'No disponible';
@@ -461,9 +485,9 @@ async function cargarAnomalias() {
             alertBox.style.display = 'block';
             lista.innerHTML = data.anomalias.map(a => `
                 <li>
-                    📅 <strong>${a.fecha}</strong> — ${a.nombre_categoria}: 
+                    <strong>${a.fecha}</strong> — ${a.nombre_categoria}: 
                     <strong>${formatearPesos(a.monto)}</strong> 
-                    (Promedio de la categoría: ${formatearPesos(a.promedio_categoria)} · Z-Score: ${a.z_score})
+                    (Promedio: ${formatearPesos(a.promedio_categoria)} · Z-Score: ${a.z_score})
                 </li>
             `).join('');
         } else {
@@ -526,7 +550,7 @@ let totalMovimientos = 0;
 
 async function cargarTablaMovimientos() {
     const tbody = document.getElementById('tbody-movimientos');
-    tbody.innerHTML = `<tr><td colspan="6" class="table-loading">⏳ Cargando movimientos...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="table-loading">Cargando movimientos...</td></tr>`;
 
     const tipo = document.getElementById('filtro-tipo').value;
     const cat = document.getElementById('filtro-categoria').value;
@@ -553,7 +577,7 @@ async function cargarTablaMovimientos() {
         actualizarPaginadorUI();
 
         if (movimientos.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="table-loading">📭 No se encontraron movimientos con los filtros aplicados</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="table-loading">No se encontraron movimientos con los filtros aplicados</td></tr>`;
             return;
         }
 
@@ -564,21 +588,21 @@ async function cargarTablaMovimientos() {
                 <td>${m.nombre_categoria || `Cat. #${m.id_categoria}`}</td>
                 <td>
                     <span class="badge ${m.tipo === 'ingreso' ? 'badge-income' : 'badge-expense'}">
-                        ${m.tipo === 'ingreso' ? '💵 Ingreso' : '💸 Gasto'}
+                        ${m.tipo === 'ingreso' ? `${SVG_ICONS.arrowDownLeft} Ingreso` : `${SVG_ICONS.arrowUpRight} Gasto`}
                     </span>
                 </td>
-                <td class="${m.tipo === 'ingreso' ? 'text-income' : 'text-expense'}" style="font-weight:700">
+                <td class="${m.tipo === 'ingreso' ? 'text-income' : 'text-expense'}" style="font-weight:600">
                     ${formatearPesos(m.monto)}
                 </td>
                 <td>
                     <button class="btn-action" onclick="eliminarMovimiento(${m.id_movimiento})" title="Eliminar movimiento">
-                        🗑️ Eliminar
+                        ${SVG_ICONS.trash} Eliminar
                     </button>
                 </td>
             </tr>
         `).join('');
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="table-loading" style="color:var(--clr-expense)">❌ Error al cargar: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="table-loading" style="color:var(--clr-expense)">Error al cargar: ${err.message}</td></tr>`;
     }
 }
 
@@ -673,7 +697,7 @@ async function cargarPresupuestos() {
                     <div class="item-card-header">
                         <span class="item-card-title">${p.nombre_categoria}</span>
                         <span class="badge ${p.sobregirado ? 'badge-warning' : 'badge-income'}">
-                            ${p.sobregirado ? '🚨 Sobregirado' : `${p.porcentaje_usado}% usado`}
+                            ${p.sobregirado ? 'Sobregirado' : `${p.porcentaje_usado}% usado`}
                         </span>
                     </div>
                     <div class="progress-bar-container">
@@ -696,16 +720,16 @@ async function cargarMetas() {
     try {
         const metas = await apiFetch('/metas');
         if (!metas || metas.length === 0) {
-            contenedor.innerHTML = `<div class="empty-state">No tienes metas de ahorro activas.<br>¡Crea tu primera meta con el botón superior!</div>`;
+            contenedor.innerHTML = `<div class="empty-state">No tienes metas de ahorro activas.<br>Crea tu primera meta con el botón superior.</div>`;
             return;
         }
 
         contenedor.innerHTML = metas.map(m => `
             <div class="item-card">
                 <div class="item-card-header">
-                    <span class="item-card-title">🏆 ${m.nombre}</span>
+                    <span class="item-card-title">${SVG_ICONS.target} ${m.nombre}</span>
                     <span class="badge ${m.completada ? 'badge-completed' : 'badge-income'}">
-                        ${m.completada ? '🎉 Completada' : `${m.porcentaje_progreso}%`}
+                        ${m.completada ? 'Completada' : `${m.porcentaje_progreso}%`}
                     </span>
                 </div>
                 <div class="progress-bar-container">
@@ -715,9 +739,9 @@ async function cargarMetas() {
                     <span>Ahorrado: <strong>${formatearPesos(m.monto_actual)}</strong> de ${formatearPesos(m.monto_objetivo)}</span>
                     ${!m.completada ? `
                         <button type="button" class="btn btn-ghost btn-sm" onclick="abrirModalAbono(${m.id_meta}, '${m.nombre}')">
-                            ➕ Abonar
+                            ${SVG_ICONS.plus} Abonar
                         </button>
-                    ` : '<span>✅ Meta lograda</span>'}
+                    ` : `<span class="inline-status text-income">${SVG_ICONS.check} Meta lograda</span>`}
                 </div>
             </div>
         `).join('');
@@ -754,7 +778,7 @@ document.getElementById('form-abono')?.addEventListener('submit', async (e) => {
             body: JSON.stringify({ monto }),
         });
         cerrarModalAbono();
-        mostrarToast('¡Abono registrado con éxito! 🎉', 'success');
+        mostrarToast('Abono registrado con éxito', 'success');
         await cargarMetas();
     } catch (err) {
         mostrarToast(`Error al abonar: ${err.message}`, 'error');
@@ -830,13 +854,13 @@ async function cargarDetalleAnalitica() {
             elPrediccion.innerHTML = `
                 <p class="analytics-stat">${formatearPesos(pred.prediccion)}</p>
                 <p style="margin-top:8px;font-size:0.84rem;color:var(--txt-secondary)">
-                    <strong>Nivel de Confianza:</strong> ${pred.confianza.toUpperCase()} ${pred.modelo_cargado ? '⚡ (Modelo cargado desde joblib)' : ''}
+                    <strong>Nivel de Confianza:</strong> ${pred.confianza.toUpperCase()} ${pred.modelo_cargado ? '(Modelo cargado desde joblib)' : ''}
                 </p>
                 <p style="margin-top:4px;font-size:0.8rem;color:var(--txt-muted)">${pred.razon}</p>
             `;
         }
     } catch (err) {
-        if (elPrediccion) elPrediccion.innerHTML = `<p style="color:var(--clr-expense)">❌ ${err.message}</p>`;
+        if (elPrediccion) elPrediccion.innerHTML = `<p style="color:var(--clr-expense)">${err.message}</p>`;
     }
 
     // Anomalías
@@ -844,11 +868,11 @@ async function cargarDetalleAnalitica() {
         const anom = await apiFetch('/analitica/anomalias?umbral_z=1.5');
         if (elAnomalias) {
             if (anom.total === 0) {
-                elAnomalias.innerHTML = `<p style="color:var(--clr-income); font-weight:600">✅ No se detectaron gastos atípicos o anomalías en tu historial reciente.</p>`;
+                elAnomalias.innerHTML = `<p class="inline-status" style="color:var(--clr-income)">${SVG_ICONS.check} No se detectaron gastos atípicos o anomalías en tu historial reciente.</p>`;
             } else {
                 elAnomalias.innerHTML = `
-                    <p style="color:#fbbf24;font-weight:700;margin-bottom:8px">
-                        ⚠️ Se identificaron ${anom.total} gasto(s) extraordinario(s):
+                    <p class="inline-status" style="color:var(--clr-warning);margin-bottom:8px">
+                        ${SVG_ICONS.alertTriangle} Se identificaron ${anom.total} gasto(s) extraordinario(s):
                     </p>
                     ${anom.anomalias.map(a => `
                         <p style="font-size:0.8rem;color:var(--txt-secondary);margin-bottom:4px">
@@ -859,14 +883,14 @@ async function cargarDetalleAnalitica() {
             }
         }
     } catch (err) {
-        if (elAnomalias) elAnomalias.innerHTML = `<p style="color:var(--clr-expense)">❌ ${err.message}</p>`;
+        if (elAnomalias) elAnomalias.innerHTML = `<p style="color:var(--clr-expense)">${err.message}</p>`;
     }
 }
 
 async function forzarReentrenamientoML() {
     const btn = document.getElementById('btn-reentrenar-ml');
     if (btn) {
-        btn.textContent = '⏳ Entrenando Scikit-learn...';
+        btn.innerHTML = `${SVG_ICONS.loader}<span>Entrenando Scikit-learn...</span>`;
         btn.disabled = true;
     }
 
@@ -878,7 +902,7 @@ async function forzarReentrenamientoML() {
         mostrarToast(`Error al reentrenar: ${err.message}`, 'error');
     } finally {
         if (btn) {
-            btn.textContent = '⚙️ Reentrenar Modelo (Joblib)';
+            btn.innerHTML = `${SVG_ICONS.cpu}<span>Reentrenar Modelo (Joblib)</span>`;
             btn.disabled = false;
         }
     }
@@ -889,10 +913,20 @@ async function forzarReentrenamientoML() {
 // ─────────────────────────────────────────
 
 if (typeof Chart !== 'undefined') {
-    Chart.defaults.color = '#94a3b8';
-    Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
-    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#A1A1AA';
+    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
+    Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 }
+
+const CHART_TOOLTIP_STYLE = {
+    backgroundColor: '#141417',
+    titleColor: '#FAFAFA',
+    bodyColor: '#A1A1AA',
+    borderColor: '#27272A',
+    borderWidth: 1,
+    padding: 10,
+    cornerRadius: 6,
+};
 
 let chartDonut = null;
 let chartLinea = null;
@@ -927,7 +961,17 @@ async function renderizarGraficoDonut(movimientos) {
 
     const labels = Object.keys(agrupado);
     const valores = Object.values(agrupado);
-    const colores = ['#f43f5e', '#f97316', '#eab308', '#10b981', '#06b6d4', '#6366f1', '#a78bfa', '#ec4899', '#14b8a6'];
+    const colores = [
+        '#E4E4E7',
+        '#10B981',
+        '#71717A',
+        '#94A3B8',
+        '#D97706',
+        '#EF4444',
+        '#52525B',
+        '#059669',
+        '#3F3F46',
+    ];
 
     if (chartDonut) chartDonut.destroy();
     chartDonut = new Chart(ctx, {
@@ -937,21 +981,30 @@ async function renderizarGraficoDonut(movimientos) {
             datasets: [{
                 data: valores.length ? valores : [1],
                 backgroundColor: colores.slice(0, labels.length || 1),
-                borderColor: '#1e293b',
-                borderWidth: 3,
-                hoverOffset: 8,
+                borderColor: '#111113',
+                borderWidth: 2,
+                hoverOffset: 4,
             }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '65%',
+            cutout: '70%',
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: { padding: 14, boxWidth: 12, font: { size: 12 } },
+                    labels: {
+                        padding: 14,
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        color: '#A1A1AA',
+                        font: { size: 11.5 },
+                    },
                 },
                 tooltip: {
+                    ...CHART_TOOLTIP_STYLE,
                     callbacks: {
                         label: (ctx) => ` ${new Intl.NumberFormat('es-CO').format(ctx.raw)} COP`,
                     },
@@ -992,22 +1045,30 @@ async function renderizarGraficoLinea(movimientos) {
                 {
                     label: 'Ingresos',
                     data: ingresos.length ? ingresos : [0],
-                    borderColor: '#10b981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.06)',
+                    borderWidth: 2,
                     fill: true,
-                    tension: 0.35,
-                    pointBackgroundColor: '#10b981',
-                    pointRadius: 4,
+                    tension: 0.32,
+                    pointBackgroundColor: '#10B981',
+                    pointBorderColor: '#111113',
+                    pointBorderWidth: 1.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
                 },
                 {
                     label: 'Gastos',
                     data: gastos.length ? gastos : [0],
-                    borderColor: '#f43f5e',
-                    backgroundColor: 'rgba(244, 63, 94, 0.08)',
+                    borderColor: '#EF4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                    borderWidth: 2,
                     fill: true,
-                    tension: 0.35,
-                    pointBackgroundColor: '#f43f5e',
-                    pointRadius: 4,
+                    tension: 0.32,
+                    pointBackgroundColor: '#EF4444',
+                    pointBorderColor: '#111113',
+                    pointBorderWidth: 1.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
                 },
             ],
         },
@@ -1016,18 +1077,35 @@ async function renderizarGraficoLinea(movimientos) {
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { padding: 14, font: { size: 12 } } },
+                legend: {
+                    position: 'top',
+                    align: 'end',
+                    labels: {
+                        padding: 14,
+                        boxWidth: 8,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        color: '#A1A1AA',
+                        font: { size: 11.5 },
+                    },
+                },
                 tooltip: {
+                    ...CHART_TOOLTIP_STYLE,
                     callbacks: {
                         label: (ctx) => ` ${ctx.dataset.label}: ${new Intl.NumberFormat('es-CO').format(ctx.raw)} COP`,
                     },
                 },
             },
             scales: {
-                x: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    ticks: { color: '#71717A', font: { size: 11 } },
+                },
                 y: {
-                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
                     ticks: {
+                        color: '#71717A',
+                        font: { size: 11 },
                         callback: (val) => new Intl.NumberFormat('es-CO', { notation: 'compact' }).format(val),
                     },
                 },
@@ -1051,7 +1129,7 @@ document.getElementById('form-movimiento')?.addEventListener('submit', async (e)
 
     btnGuardar.disabled = true;
     btnText.style.display = 'none';
-    btnLoader.style.display = 'inline';
+    btnLoader.style.display = 'inline-flex';
 
     const payload = {
         id_categoria: parseInt(document.getElementById('categoria').value),
@@ -1064,7 +1142,7 @@ document.getElementById('form-movimiento')?.addEventListener('submit', async (e)
     if (!payload.id_categoria) {
         mostrarToast('Debes seleccionar una categoría válida', 'warning');
         btnGuardar.disabled = false;
-        btnText.style.display = 'inline';
+        btnText.style.display = 'inline-flex';
         btnLoader.style.display = 'none';
         return;
     }
@@ -1075,7 +1153,7 @@ document.getElementById('form-movimiento')?.addEventListener('submit', async (e)
             body: JSON.stringify(payload),
         });
 
-        mostrarToast('Movimiento registrado correctamente ✨', 'success');
+        mostrarToast('Movimiento registrado correctamente', 'success');
         e.target.reset();
         document.getElementById('fecha').valueAsDate = new Date();
         filtrarCategoriasPorTipo();
@@ -1086,7 +1164,7 @@ document.getElementById('form-movimiento')?.addEventListener('submit', async (e)
         mostrarToast(`Error al guardar: ${err.message}`, 'error');
     } finally {
         btnGuardar.disabled = false;
-        btnText.style.display = 'inline';
+        btnText.style.display = 'inline-flex';
         btnLoader.style.display = 'none';
     }
 });
@@ -1111,7 +1189,7 @@ document.getElementById('form-login')?.addEventListener('submit', async (e) => {
 
     if (!correo || !contrasena) {
         if (feedback) {
-            feedback.textContent = '❌ Por favor ingresa tu correo y contraseña';
+            feedback.textContent = 'Por favor ingresa tu correo y contraseña';
             feedback.className = 'form-feedback error';
             feedback.style.display = 'block';
         }
@@ -1120,7 +1198,7 @@ document.getElementById('form-login')?.addEventListener('submit', async (e) => {
 
     if (btn) btn.disabled = true;
     if (btnText) btnText.style.display = 'none';
-    if (btnLoader) btnLoader.style.display = 'inline';
+    if (btnLoader) btnLoader.style.display = 'inline-flex';
 
     try {
         const response = await fetch(`${API_URL.replace(/\/$/, '')}/api/auth/login-json`, {
@@ -1143,7 +1221,7 @@ document.getElementById('form-login')?.addEventListener('submit', async (e) => {
         AUTH.setSession(res.access_token, res.refresh_token, res.usuario);
         ocultarModalAuth();
         navegarA('dashboard');
-        mostrarToast(`¡Bienvenido de nuevo, ${res.usuario?.nombre || 'Usuario'}! 👋`, 'success');
+        mostrarToast(`Bienvenido de nuevo, ${res.usuario?.nombre || 'Usuario'}`, 'success');
 
         // Cargar todo el dashboard
         await Promise.allSettled([
@@ -1156,14 +1234,14 @@ document.getElementById('form-login')?.addEventListener('submit', async (e) => {
     } catch (err) {
         console.error('Error al iniciar sesión:', err);
         if (feedback) {
-            feedback.textContent = `❌ ${err.message || 'Error de conexión con el backend'}`;
+            feedback.textContent = err.message || 'Error de conexión con el backend';
             feedback.className = 'form-feedback error';
             feedback.style.display = 'block';
         }
         mostrarToast(err.message || 'Error de autenticación', 'error');
     } finally {
         if (btn) btn.disabled = false;
-        if (btnText) btnText.style.display = 'inline';
+        if (btnText) btnText.style.display = 'inline-flex';
         if (btnLoader) btnLoader.style.display = 'none';
     }
 });
@@ -1186,7 +1264,7 @@ document.getElementById('form-register')?.addEventListener('submit', async (e) =
     if (contrasena.length < 8) {
         mostrarToast('La contraseña debe tener mínimo 8 caracteres', 'warning');
         if (feedback) {
-            feedback.textContent = '⚠️ La contraseña debe tener mínimo 8 caracteres';
+            feedback.textContent = 'La contraseña debe tener mínimo 8 caracteres';
             feedback.className = 'form-feedback warning';
             feedback.style.display = 'block';
         }
@@ -1195,7 +1273,7 @@ document.getElementById('form-register')?.addEventListener('submit', async (e) =
 
     if (btn) btn.disabled = true;
     if (btnText) btnText.style.display = 'none';
-    if (btnLoader) btnLoader.style.display = 'inline';
+    if (btnLoader) btnLoader.style.display = 'inline-flex';
 
     try {
         const response = await fetch(`${API_URL.replace(/\/$/, '')}/api/auth/register`, {
@@ -1218,7 +1296,7 @@ document.getElementById('form-register')?.addEventListener('submit', async (e) =
         AUTH.setSession(res.access_token, res.refresh_token, res.usuario);
         ocultarModalAuth();
         navegarA('dashboard');
-        mostrarToast(`¡Cuenta creada con éxito! Bienvenido, ${nombre} ✨`, 'success');
+        mostrarToast(`Cuenta creada con éxito. Bienvenido, ${nombre}`, 'success');
 
         await Promise.allSettled([
             cargarResumen(),
@@ -1230,14 +1308,14 @@ document.getElementById('form-register')?.addEventListener('submit', async (e) =
     } catch (err) {
         console.error('Error en registro:', err);
         if (feedback) {
-            feedback.textContent = `❌ ${err.message || 'Error al registrar'}`;
+            feedback.textContent = err.message || 'Error al registrar';
             feedback.className = 'form-feedback error';
             feedback.style.display = 'block';
         }
         mostrarToast(err.message || 'Error al registrar', 'error');
     } finally {
         if (btn) btn.disabled = false;
-        if (btnText) btnText.style.display = 'inline';
+        if (btnText) btnText.style.display = 'inline-flex';
         if (btnLoader) btnLoader.style.display = 'none';
     }
 });
@@ -1249,7 +1327,7 @@ document.getElementById('form-register')?.addEventListener('submit', async (e) =
 document.getElementById('btn-refresh')?.addEventListener('click', async () => {
     const btn = document.getElementById('btn-refresh');
     if (btn) {
-        btn.textContent = '⏳ Actualizando...';
+        btn.innerHTML = `<span class="refresh-icon">${SVG_ICONS.loader}</span><span class="refresh-text">Actualizando...</span>`;
         btn.disabled = true;
     }
 
@@ -1261,7 +1339,7 @@ document.getElementById('btn-refresh')?.addEventListener('click', async () => {
     ]);
 
     if (btn) {
-        btn.textContent = '🔄 Actualizar';
+        btn.innerHTML = `<span class="refresh-icon">${SVG_ICONS.refresh}</span><span class="refresh-text">Actualizar</span>`;
         btn.disabled = false;
     }
     mostrarToast('Datos actualizados en tiempo real', 'info');
@@ -1272,6 +1350,10 @@ document.getElementById('btn-refresh')?.addEventListener('click', async () => {
 // ─────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', async () => {
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
     actualizarInfoUsuarioUI();
 
     if (!AUTH.isAuthenticated()) {
