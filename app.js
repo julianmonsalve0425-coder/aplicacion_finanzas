@@ -84,16 +84,26 @@ function actualizarInfoUsuarioUI() {
     }
 }
 
+/** Control de visibilidad del botón flotante (FAB) según sesión */
+function actualizarVisibilidadFAB(autenticado) {
+    const fab = document.getElementById('fab-quick-add');
+    if (fab) {
+        fab.style.display = autenticado ? 'inline-flex' : 'none';
+    }
+}
+
 /** Control del Modal de Autenticación */
 function mostrarModalAuth(tab = 'login') {
     const modal = document.getElementById('auth-modal');
     modal.style.display = 'flex';
+    actualizarVisibilidadFAB(false);
     cambiarTabAuth(tab);
 }
 
 function ocultarModalAuth() {
     const modal = document.getElementById('auth-modal');
     modal.style.display = 'none';
+    actualizarVisibilidadFAB(AUTH.isAuthenticated());
 }
 
 function cambiarTabAuth(tab) {
@@ -240,6 +250,20 @@ const SVG_ICONS = {
 };
 
 // ─────────────────────────────────────────
+// SEGURIDAD XSS (ESCAPADO HTML)
+// ─────────────────────────────────────────
+
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// ─────────────────────────────────────────
 // NOTIFICACIONES TOAST Y FEEDBACK
 // ─────────────────────────────────────────
 
@@ -255,7 +279,7 @@ function mostrarToast(mensaje, tipo = 'info') {
         warning: SVG_ICONS.alertTriangle,
         info: SVG_ICONS.info,
     };
-    toast.innerHTML = `<span class="toast-icon">${iconos[tipo] || SVG_ICONS.info}</span><span>${mensaje}</span>`;
+    toast.innerHTML = `<span class="toast-icon">${iconos[tipo] || SVG_ICONS.info}</span><span>${escapeHtml(mensaje)}</span>`;
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -468,7 +492,7 @@ async function cargarPrediccion() {
         };
         const elConf = document.getElementById('prediccion-confianza');
         if (elConf) {
-            elConf.innerHTML = badges[data.confianza] || data.confianza;
+            elConf.innerHTML = badges[data.confianza] || escapeHtml(data.confianza);
         }
     } catch (err) {
         document.getElementById('card-prediccion').textContent = 'No disponible';
@@ -485,9 +509,9 @@ async function cargarAnomalias() {
             alertBox.style.display = 'block';
             lista.innerHTML = data.anomalias.map(a => `
                 <li>
-                    <strong>${a.fecha}</strong> — ${a.nombre_categoria}: 
-                    <strong>${formatearPesos(a.monto)}</strong> 
-                    (Promedio: ${formatearPesos(a.promedio_categoria)} · Z-Score: ${a.z_score})
+                    <strong>${escapeHtml(a.fecha)}</strong> — ${escapeHtml(a.nombre_categoria)}: 
+                    <strong>${escapeHtml(formatearPesos(a.monto))}</strong> 
+                    (Promedio: ${escapeHtml(formatearPesos(a.promedio_categoria))} · Z-Score: ${escapeHtml(a.z_score)})
                 </li>
             `).join('');
         } else {
@@ -505,21 +529,22 @@ async function cargarCategorias() {
         const data = await apiFetch('/categorias');
         listaCategoriasCache = data;
 
-        // Llenar select en formulario de registro de movimiento
+        // Llenar select en formulario de registro de movimiento y modal rápido
         filtrarCategoriasPorTipo();
+        filtrarCategoriasRapidas();
 
         // Llenar select en filtro de movimientos
         const selectFiltro = document.getElementById('filtro-categoria');
         if (selectFiltro) {
             selectFiltro.innerHTML = '<option value="">Todas las categorías</option>' +
-                data.map(c => `<option value="${c.id_categoria}">${c.nombre} (${c.tipo})</option>`).join('');
+                data.map(c => `<option value="${escapeHtml(c.id_categoria)}">${escapeHtml(c.nombre)} (${escapeHtml(c.tipo)})</option>`).join('');
         }
 
         // Llenar select en formulario de presupuestos (solo gastos)
         const selectPresupuesto = document.getElementById('presupuesto-categoria');
         if (selectPresupuesto) {
             const soloGastos = data.filter(c => c.tipo === 'gasto');
-            selectPresupuesto.innerHTML = soloGastos.map(c => `<option value="${c.id_categoria}">${c.nombre}</option>`).join('');
+            selectPresupuesto.innerHTML = soloGastos.map(c => `<option value="${escapeHtml(c.id_categoria)}">${escapeHtml(c.nombre)}</option>`).join('');
         }
 
         return data;
@@ -537,7 +562,19 @@ function filtrarCategoriasPorTipo() {
     const filtradas = listaCategoriasCache.filter(c => c.tipo === tipoSeleccionado);
 
     catSelect.innerHTML = '<option value="">Seleccionar categoría...</option>' +
-        filtradas.map(c => `<option value="${c.id_categoria}">${c.nombre}</option>`).join('');
+        filtradas.map(c => `<option value="${escapeHtml(c.id_categoria)}">${escapeHtml(c.nombre)}</option>`).join('');
+}
+
+function filtrarCategoriasRapidas() {
+    const tipoSelect = document.getElementById('rapido-tipo');
+    const catSelect = document.getElementById('rapido-categoria');
+    if (!tipoSelect || !catSelect) return;
+
+    const tipoSeleccionado = tipoSelect.value;
+    const filtradas = listaCategoriasCache.filter(c => c.tipo === tipoSeleccionado);
+
+    catSelect.innerHTML = '<option value="">Seleccionar categoría...</option>' +
+        filtradas.map(c => `<option value="${escapeHtml(c.id_categoria)}">${escapeHtml(c.nombre)}</option>`).join('');
 }
 
 // ─────────────────────────────────────────
@@ -547,6 +584,7 @@ function filtrarCategoriasPorTipo() {
 let paginaActual = 1;
 const limitePorPagina = 10;
 let totalMovimientos = 0;
+let movimientosVisiblesCache = [];
 
 async function cargarTablaMovimientos() {
     const tbody = document.getElementById('tbody-movimientos');
@@ -572,6 +610,7 @@ async function cargarTablaMovimientos() {
     try {
         const data = await apiFetch(endpoint);
         const movimientos = data.items || [];
+        movimientosVisiblesCache = movimientos;
         totalMovimientos = data.total || 0;
 
         actualizarPaginadorUI();
@@ -581,30 +620,81 @@ async function cargarTablaMovimientos() {
             return;
         }
 
-        tbody.innerHTML = movimientos.map(m => `
-            <tr>
-                <td>${m.fecha}</td>
-                <td>${m.descripcion || '<em style="color:var(--txt-muted)">Sin descripción</em>'}</td>
-                <td>${m.nombre_categoria || `Cat. #${m.id_categoria}`}</td>
-                <td>
-                    <span class="badge ${m.tipo === 'ingreso' ? 'badge-income' : 'badge-expense'}">
-                        ${m.tipo === 'ingreso' ? `${SVG_ICONS.arrowDownLeft} Ingreso` : `${SVG_ICONS.arrowUpRight} Gasto`}
-                    </span>
-                </td>
-                <td class="${m.tipo === 'ingreso' ? 'text-income' : 'text-expense'}" style="font-weight:600">
-                    ${formatearPesos(m.monto)}
-                </td>
-                <td>
-                    <button class="btn-action" onclick="eliminarMovimiento(${m.id_movimiento})" title="Eliminar movimiento">
-                        ${SVG_ICONS.trash} Eliminar
-                    </button>
-                </td>
-            </tr>
-        `).join('');
+        tbody.innerHTML = movimientos.map(m => {
+            const descHtml = m.descripcion
+                ? escapeHtml(m.descripcion)
+                : '<em style="color:var(--txt-muted)">Sin descripción</em>';
+            const catHtml = escapeHtml(m.nombre_categoria || `Cat. #${m.id_categoria}`);
+            const idMov = Number(m.id_movimiento);
+            return `
+                <tr>
+                    <td>${escapeHtml(m.fecha)}</td>
+                    <td>${descHtml}</td>
+                    <td>${catHtml}</td>
+                    <td>
+                        <span class="badge ${m.tipo === 'ingreso' ? 'badge-income' : 'badge-expense'}">
+                            ${m.tipo === 'ingreso' ? `${SVG_ICONS.arrowDownLeft} Ingreso` : `${SVG_ICONS.arrowUpRight} Gasto`}
+                        </span>
+                    </td>
+                    <td class="${m.tipo === 'ingreso' ? 'text-income' : 'text-expense'}" style="font-weight:600">
+                        ${escapeHtml(formatearPesos(m.monto))}
+                    </td>
+                    <td>
+                        <button class="btn-action" onclick="eliminarMovimiento(${idMov})" title="Eliminar movimiento">
+                            ${SVG_ICONS.trash} Eliminar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="table-loading" style="color:var(--clr-expense)">Error al cargar: ${err.message}</td></tr>`;
+        movimientosVisiblesCache = [];
+        tbody.innerHTML = `<tr><td colspan="6" class="table-loading" style="color:var(--clr-expense)">Error al cargar: ${escapeHtml(err.message)}</td></tr>`;
     }
 }
+
+function escaparCeldaCSV(valor) {
+    const str = valor === null || valor === undefined ? '' : String(valor);
+    if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+}
+
+function exportarMovimientosCSV() {
+    if (!movimientosVisiblesCache || movimientosVisiblesCache.length === 0) {
+        mostrarToast('No hay movimientos visibles para exportar', 'warning');
+        return;
+    }
+
+    const encabezados = ['Fecha', 'Tipo', 'Categoría', 'Descripción', 'Monto'];
+    const filas = movimientosVisiblesCache.map(m => [
+        escaparCeldaCSV(m.fecha || ''),
+        escaparCeldaCSV(m.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'),
+        escaparCeldaCSV(m.nombre_categoria || `Cat. #${m.id_categoria}`),
+        escaparCeldaCSV(m.descripcion || ''),
+        escaparCeldaCSV(m.monto ?? 0),
+    ].join(','));
+
+    const contenidoCSV = [encabezados.join(','), ...filas].join('\r\n');
+    const blob = new Blob(['\uFEFF' + contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const hoy = new Date();
+    const fechaArchivo = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `movimientos_finanzas_${fechaArchivo}.csv`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(url);
+
+    mostrarToast(`Se exportaron ${movimientosVisiblesCache.length} movimientos a CSV`, 'success');
+}
+
+document.getElementById('btn-exportar-csv')?.addEventListener('click', exportarMovimientosCSV);
 
 function actualizarPaginadorUI() {
     const totalPaginas = Math.ceil(totalMovimientos / limitePorPagina) || 1;
@@ -692,26 +782,27 @@ async function cargarPresupuestos() {
 
         contenedor.innerHTML = data.items.map(p => {
             const fillClass = p.sobregirado ? 'progress-fill-danger' : (p.porcentaje_usado > 80 ? 'progress-fill-warning' : 'progress-fill-income');
+            const pct = Math.max(0, Number(p.porcentaje_usado) || 0);
             return `
                 <div class="item-card">
                     <div class="item-card-header">
-                        <span class="item-card-title">${p.nombre_categoria}</span>
+                        <span class="item-card-title">${escapeHtml(p.nombre_categoria)}</span>
                         <span class="badge ${p.sobregirado ? 'badge-warning' : 'badge-income'}">
-                            ${p.sobregirado ? 'Sobregirado' : `${p.porcentaje_usado}% usado`}
+                            ${p.sobregirado ? 'Sobregirado' : `${pct}% usado`}
                         </span>
                     </div>
                     <div class="progress-bar-container">
-                        <div class="progress-bar-fill ${fillClass}" style="width: ${Math.min(100, p.porcentaje_usado)}%"></div>
+                        <div class="progress-bar-fill ${fillClass}" style="width: ${Math.min(100, pct)}%"></div>
                     </div>
                     <div class="item-card-footer">
-                        <span>Gastado: <strong>${formatearPesos(p.monto_gastado)}</strong></span>
-                        <span>Límite: <strong>${formatearPesos(p.monto_limite)}</strong></span>
+                        <span>Gastado: <strong>${escapeHtml(formatearPesos(p.monto_gastado))}</strong></span>
+                        <span>Límite: <strong>${escapeHtml(formatearPesos(p.monto_limite))}</strong></span>
                     </div>
                 </div>
             `;
         }).join('');
     } catch (err) {
-        contenedor.innerHTML = `<div class="empty-state" style="color:var(--clr-expense)">Error al cargar presupuestos: ${err.message}</div>`;
+        contenedor.innerHTML = `<div class="empty-state" style="color:var(--clr-expense)">Error al cargar presupuestos: ${escapeHtml(err.message)}</div>`;
     }
 }
 
@@ -724,29 +815,38 @@ async function cargarMetas() {
             return;
         }
 
-        contenedor.innerHTML = metas.map(m => `
-            <div class="item-card">
-                <div class="item-card-header">
-                    <span class="item-card-title">${SVG_ICONS.target} ${m.nombre}</span>
-                    <span class="badge ${m.completada ? 'badge-completed' : 'badge-income'}">
-                        ${m.completada ? 'Completada' : `${m.porcentaje_progreso}%`}
-                    </span>
+        contenedor.innerHTML = metas.map(m => {
+            const pct = Math.max(0, Math.min(100, Number(m.porcentaje_progreso) || 0));
+            return `
+                <div class="item-card">
+                    <div class="item-card-header">
+                        <span class="item-card-title">${SVG_ICONS.target} ${escapeHtml(m.nombre)}</span>
+                        <span class="badge ${m.completada ? 'badge-completed' : 'badge-income'}">
+                            ${m.completada ? 'Completada' : `${pct}%`}
+                        </span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill progress-fill-primary" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="item-card-footer">
+                        <span>Ahorrado: <strong>${escapeHtml(formatearPesos(m.monto_actual))}</strong> de ${escapeHtml(formatearPesos(m.monto_objetivo))}</span>
+                        ${!m.completada ? `
+                            <button type="button" class="btn btn-ghost btn-sm btn-abonar-meta" data-meta-id="${Number(m.id_meta)}" data-meta-nombre="${escapeHtml(m.nombre)}">
+                                ${SVG_ICONS.plus} Abonar
+                            </button>
+                        ` : `<span class="inline-status text-income">${SVG_ICONS.check} Meta lograda</span>`}
+                    </div>
                 </div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill progress-fill-primary" style="width: ${m.porcentaje_progreso}%"></div>
-                </div>
-                <div class="item-card-footer">
-                    <span>Ahorrado: <strong>${formatearPesos(m.monto_actual)}</strong> de ${formatearPesos(m.monto_objetivo)}</span>
-                    ${!m.completada ? `
-                        <button type="button" class="btn btn-ghost btn-sm" onclick="abrirModalAbono(${m.id_meta}, '${m.nombre}')">
-                            ${SVG_ICONS.plus} Abonar
-                        </button>
-                    ` : `<span class="inline-status text-income">${SVG_ICONS.check} Meta lograda</span>`}
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
+
+        contenedor.querySelectorAll('.btn-abonar-meta').forEach(btn => {
+            btn.addEventListener('click', () => {
+                abrirModalAbono(btn.dataset.metaId, btn.dataset.metaNombre);
+            });
+        });
     } catch (err) {
-        contenedor.innerHTML = `<div class="empty-state" style="color:var(--clr-expense)">Error al cargar metas: ${err.message}</div>`;
+        contenedor.innerHTML = `<div class="empty-state" style="color:var(--clr-expense)">Error al cargar metas: ${escapeHtml(err.message)}</div>`;
     }
 }
 
@@ -852,15 +952,15 @@ async function cargarDetalleAnalitica() {
         const pred = await apiFetch('/analitica/prediccion');
         if (elPrediccion) {
             elPrediccion.innerHTML = `
-                <p class="analytics-stat">${formatearPesos(pred.prediccion)}</p>
+                <p class="analytics-stat">${escapeHtml(formatearPesos(pred.prediccion))}</p>
                 <p style="margin-top:8px;font-size:0.84rem;color:var(--txt-secondary)">
-                    <strong>Nivel de Confianza:</strong> ${pred.confianza.toUpperCase()} ${pred.modelo_cargado ? '(Modelo cargado desde joblib)' : ''}
+                    <strong>Nivel de Confianza:</strong> ${escapeHtml(String(pred.confianza || '').toUpperCase())} ${pred.modelo_cargado ? '(Modelo cargado desde joblib)' : ''}
                 </p>
-                <p style="margin-top:4px;font-size:0.8rem;color:var(--txt-muted)">${pred.razon}</p>
+                <p style="margin-top:4px;font-size:0.8rem;color:var(--txt-muted)">${escapeHtml(pred.razon)}</p>
             `;
         }
     } catch (err) {
-        if (elPrediccion) elPrediccion.innerHTML = `<p style="color:var(--clr-expense)">${err.message}</p>`;
+        if (elPrediccion) elPrediccion.innerHTML = `<p style="color:var(--clr-expense)">${escapeHtml(err.message)}</p>`;
     }
 
     // Anomalías
@@ -872,18 +972,18 @@ async function cargarDetalleAnalitica() {
             } else {
                 elAnomalias.innerHTML = `
                     <p class="inline-status" style="color:var(--clr-warning);margin-bottom:8px">
-                        ${SVG_ICONS.alertTriangle} Se identificaron ${anom.total} gasto(s) extraordinario(s):
+                        ${SVG_ICONS.alertTriangle} Se identificaron ${Number(anom.total) || 0} gasto(s) extraordinario(s):
                     </p>
                     ${anom.anomalias.map(a => `
                         <p style="font-size:0.8rem;color:var(--txt-secondary);margin-bottom:4px">
-                            • <strong>${a.fecha}</strong> (${a.nombre_categoria}): ${formatearPesos(a.monto)} (Z: ${a.z_score})
+                            • <strong>${escapeHtml(a.fecha)}</strong> (${escapeHtml(a.nombre_categoria)}): ${escapeHtml(formatearPesos(a.monto))} (Z: ${escapeHtml(a.z_score)})
                         </p>
                     `).join('')}
                 `;
             }
         }
     } catch (err) {
-        if (elAnomalias) elAnomalias.innerHTML = `<p style="color:var(--clr-expense)">${err.message}</p>`;
+        if (elAnomalias) elAnomalias.innerHTML = `<p style="color:var(--clr-expense)">${escapeHtml(err.message)}</p>`;
     }
 }
 
@@ -1346,8 +1446,112 @@ document.getElementById('btn-refresh')?.addEventListener('click', async () => {
 });
 
 // ─────────────────────────────────────────
-// INICIALIZACIÓN
+// REGISTRO RÁPIDO (FAB)
 // ─────────────────────────────────────────
+
+async function abrirModalRapido() {
+    const modal = document.getElementById('modal-registro-rapido');
+    const form = document.getElementById('form-registro-rapido');
+    if (!modal || !form) return;
+
+    form.reset();
+    if (listaCategoriasCache.length === 0) {
+        await cargarCategorias();
+    } else {
+        filtrarCategoriasRapidas();
+    }
+
+    modal.style.display = 'flex';
+    setTimeout(() => {
+        document.getElementById('rapido-monto')?.focus();
+    }, 40);
+}
+
+function cerrarModalRapido() {
+    const modal = document.getElementById('modal-registro-rapido');
+    if (modal) modal.style.display = 'none';
+}
+
+document.getElementById('modal-registro-rapido')?.addEventListener('click', (e) => {
+    if (e.target.id === 'modal-registro-rapido') {
+        cerrarModalRapido();
+    }
+});
+
+document.getElementById('form-registro-rapido')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('btn-guardar-rapido');
+    const btnText = btn?.querySelector('.btn-text');
+    const btnLoader = btn?.querySelector('.btn-loader');
+
+    const monto = parseFloat(document.getElementById('rapido-monto')?.value);
+    const tipo = document.getElementById('rapido-tipo')?.value || 'gasto';
+    const idCategoria = parseInt(document.getElementById('rapido-categoria')?.value, 10);
+    const nota = document.getElementById('rapido-nota')?.value?.trim() || null;
+
+    if (!monto || monto <= 0) {
+        mostrarToast('Ingresa un monto mayor a cero', 'warning');
+        return;
+    }
+
+    if (!idCategoria) {
+        mostrarToast('Selecciona una categoría válida', 'warning');
+        return;
+    }
+
+    const hoy = new Date();
+    const fechaLocal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+    if (btn) btn.disabled = true;
+    if (btnText) btnText.style.display = 'none';
+    if (btnLoader) btnLoader.style.display = 'inline-flex';
+
+    try {
+        await apiFetch('/movimientos', {
+            method: 'POST',
+            body: JSON.stringify({
+                id_categoria: idCategoria,
+                tipo,
+                monto,
+                fecha: fechaLocal,
+                descripcion: nota,
+            }),
+        });
+
+        cerrarModalRapido();
+        mostrarToast('Movimiento registrado', 'success');
+
+        const tareas = [
+            cargarResumen(),
+            cargarPrediccion(),
+            cargarAnomalias(),
+            inicializarGraficos(),
+        ];
+        if (document.getElementById('section-movimientos')?.classList.contains('active')) {
+            tareas.push(cargarTablaMovimientos());
+        }
+        await Promise.allSettled(tareas);
+    } catch (err) {
+        mostrarToast(`Error al guardar: ${err.message}`, 'error');
+    } finally {
+        if (btn) btn.disabled = false;
+        if (btnText) btnText.style.display = 'inline-flex';
+        if (btnLoader) btnLoader.style.display = 'none';
+    }
+});
+
+// ─────────────────────────────────────────
+// INICIALIZACIÓN & SERVICE WORKER (PWA)
+// ─────────────────────────────────────────
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.warn('No se pudo registrar el Service Worker:', err);
+        });
+    });
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
     if (window.lucide) {

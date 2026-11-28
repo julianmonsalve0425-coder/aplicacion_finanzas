@@ -255,6 +255,24 @@ async def servir_js():
     return _servir_archivo_frontend("app.js", "application/javascript")
 
 
+@app.get("/manifest.json", include_in_schema=False)
+async def servir_manifest():
+    """Sirve explícitamente el manifiesto PWA."""
+    return _servir_archivo_frontend("manifest.json", "application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+async def servir_sw():
+    """Sirve explícitamente el Service Worker de la PWA desde la raíz."""
+    return _servir_archivo_frontend("sw.js", "application/javascript")
+
+
+@app.get("/icon.svg", include_in_schema=False)
+async def servir_icono():
+    """Sirve explícitamente el ícono vectorial de la PWA."""
+    return _servir_archivo_frontend("icon.svg", "image/svg+xml")
+
+
 # ─────────────────────────────────────────
 # Health Check
 # ─────────────────────────────────────────

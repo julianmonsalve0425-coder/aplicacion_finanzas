@@ -3,10 +3,17 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description"
         content="Finanzas — Plataforma de gestión financiera personal, presupuestos, metas de ahorro y análisis predictivo.">
-    <meta name="theme-color" content="#09090b">
+    <meta name="theme-color" content="#09090B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Finanzas">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon.svg">
     <title>Finanzas — Gestión Financiera</title>
 
     <!-- Google Fonts: Inter -->
@@ -22,7 +29,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
     <!-- Estilos -->
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 
 <body>
@@ -130,6 +137,59 @@
                     <button type="submit" class="btn btn-primary">
                         <i data-lucide="check"></i>
                         <span>Confirmar Abono</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         MODAL DE REGISTRO RÁPIDO (FAB)
+    ══════════════════════════════════════════ -->
+    <div id="modal-registro-rapido" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true"
+        aria-labelledby="modal-rapido-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-rapido-title">Registro Rápido</h3>
+                <button type="button" class="modal-close" onclick="cerrarModalRapido()" aria-label="Cerrar modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="form-registro-rapido" class="movement-form" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="rapido-monto">Monto (COP $)</label>
+                        <input type="number" id="rapido-monto" step="0.01" min="0.01" placeholder="50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rapido-tipo">Tipo</label>
+                        <select id="rapido-tipo" required onchange="filtrarCategoriasRapidas()">
+                            <option value="gasto">Gasto</option>
+                            <option value="ingreso">Ingreso</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="rapido-categoria">Categoría</label>
+                    <select id="rapido-categoria" required>
+                        <option value="">Seleccionar categoría...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rapido-nota">Nota (Opcional)</label>
+                    <input type="text" id="rapido-nota" placeholder="Café, transporte, pago...">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" onclick="cerrarModalRapido()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-guardar-rapido">
+                        <span class="btn-text">
+                            <i data-lucide="check"></i>
+                            <span>Guardar</span>
+                        </span>
+                        <span class="btn-loader" style="display:none;">
+                            <i data-lucide="loader-2" class="spin"></i>
+                            <span>Guardando...</span>
+                        </span>
                     </button>
                 </div>
             </form>
@@ -354,6 +414,11 @@
                         <span>Filtrar</span>
                     </button>
                     <button id="btn-limpiar-filtros" class="btn btn-ghost btn-sm">Limpiar</button>
+                    <button type="button" id="btn-exportar-csv" class="btn btn-ghost btn-sm"
+                        title="Exportar movimientos visibles a CSV">
+                        <i data-lucide="download"></i>
+                        <span>Exportar CSV</span>
+                    </button>
                 </div>
             </div>
 
@@ -596,11 +661,7 @@
         </a>
         <a href="#movimientos" class="bnav-item" data-target="movimientos" id="bnav-movimientos">
             <span class="bnav-icon"><i data-lucide="arrow-left-right"></i></span>
-            <span class="bnav-label">Movs</span>
-        </a>
-        <a href="#nuevo" class="bnav-item bnav-center" data-target="nuevo" id="bnav-nuevo">
-            <span class="bnav-circle"><i data-lucide="plus"></i></span>
-            <span class="bnav-label">Nuevo</span>
+            <span class="bnav-label">Movimientos</span>
         </a>
         <a href="#presupuestos-metas" class="bnav-item" data-target="presupuestos-metas" id="bnav-presupuestos-metas">
             <span class="bnav-icon"><i data-lucide="target"></i></span>
@@ -612,10 +673,16 @@
         </a>
     </nav>
 
+    <!-- Botón flotante de registro rápido (visible con sesión activa) -->
+    <button type="button" id="fab-quick-add" class="fab-quick-add" style="display:none;"
+        onclick="abrirModalRapido()" title="Registrar movimiento rápido" aria-label="Registrar movimiento rápido">
+        <i data-lucide="plus"></i>
+    </button>
+
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=6"></script>
 </body>
 
 </html>
